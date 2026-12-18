@@ -256,6 +256,7 @@
       <p class="hint">
         Stored only in your browser (<code>localStorage</code>). Never sent anywhere except generativelanguage.googleapis.com.
         Get a free one at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>.
+        A Google AI Plus subscription doesn't cover the API, so this uses free-tier models: Gemini 4 Hydrogen, falling back to 3.8 Flash and 3.5 Flash-Lite.
       </p>
     </div>
 
@@ -601,22 +602,28 @@ ${isVision ? 'SOURCE MATERIAL: the attached page image(s) above.' : `SOURCE MATE
       }
 
       try {
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + encodeURIComponent(key);
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              maxOutputTokens: 32768,
-              temperature: 0.4,
-            },
-          }),
+        // Newest free-tier models first; fall back when one is unavailable or rate-limited.
+        const MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+        const RETRYABLE = new Set([403, 404, 429, 500, 503]);
+        const body = JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            maxOutputTokens: 32768,
+            temperature: 0.4,
+          },
         });
+        let res, usedModel;
+        for (const model of MODELS) {
+          usedModel = model;
+          setStatus(`Calling ${model}…`);
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=` + encodeURIComponent(key);
+          res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+          if (res.ok || !RETRYABLE.has(res.status)) break;
+        }
         if (!res.ok) {
           const errBody = await res.text();
-          throw new Error(`API ${res.status}: ${errBody.slice(0, 200)}`);
+          throw new Error(`API ${res.status} (${usedModel}): ${errBody.slice(0, 200)}`);
         }
         const data = await res.json();
         const finish = data.candidates?.[0]?.finishReason || '';
@@ -648,7 +655,7 @@ ${isVision ? 'SOURCE MATERIAL: the attached page image(s) above.' : `SOURCE MATE
         const note = hitCap
           ? ` (output was cut off — kept ${parsed.cards.length} complete cards. Try a smaller "How many cards" or shorter source.)`
           : '';
-        setStatus(`Generated ${parsed.cards.length} cards.${note}`, hitCap ? 'err' : 'ok');
+        setStatus(`Generated ${parsed.cards.length} cards with ${usedModel}.${note}`, hitCap ? 'err' : 'ok');
       } catch (e) {
         setStatus('Error: ' + e.message, 'err');
       } finally {

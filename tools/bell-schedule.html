@@ -309,16 +309,67 @@ const S = {
 S[2]={label:"Tuesday", type:"Regular",   p:S[1].p};
 S[5]={label:"Friday",  type:"Regular",   p:S[1].p};
 
-// Date-specific overrides (YYYY-MM-DD). Add finals weeks / special days here as they're announced.
-// isFinal:true adds the date to the finals-week banner; optional pill:"Thu Jan 21" sets the pill text.
-// Example entry:
-// '2027-01-21':{label:"Thu · Jan 21 · Finals",type:"Finals · 1st & 2nd",isFinal:true,p:[
-//   {id:"p1",n:"1st Period Final",s:"08:40",e:"10:25",d:105},
-//   {id:"av",n:"Advisory",        s:"10:30",e:"10:55",d:25},
-//   {id:"p2",n:"2nd Period Final",s:"11:00",e:"12:45",d:105},
-//   {id:"ln",n:"Lunch",           s:"12:45",e:"13:25",d:40},
-// ]},
-const OVERRIDES = {};
+// Date-specific overrides (YYYY-MM-DD), from the GWHS Fall 2026 & Spring 2027 bell sheet.
+// Rows are [id, name, start, end]; minutes are computed. isFinal:true puts the date in the
+// finals-week banner (pill text comes from `pill`).
+const ORD={1:'1st',2:'2nd',3:'3rd',4:'4th',5:'5th',6:'6th',7:'7th'};
+function rows(r){return r.map(([id,n,s,e])=>({id,n,s,e,d:(+e.slice(0,2)*60+ +e.slice(3))-(+s.slice(0,2)*60+ +s.slice(3))}));}
+function finalDay(a,b){return rows([
+  ['p'+a,ORD[a]+' Period Final','08:40','10:25'],
+  ['av','Advisory','10:30','10:55'],
+  ['p'+b,ORD[b]+' Period Final','11:00','12:45'],
+  ['ln','Lunch','12:45','13:25'],
+]);}
+const FINAL_7=rows([
+  ['p7','7th Period Final','08:40','10:25'],
+  ['av','Advisory','10:30','10:45'],
+  ['p1','1st Period','10:50','11:05'],
+  ['p2','2nd Period','11:10','11:25'],
+  ['p3','3rd Period','11:30','11:45'],
+  ['p4','4th Period','11:50','12:05'],
+  ['p5','5th Period','12:10','12:25'],
+  ['p6','6th Period','12:30','12:45'],
+  ['ln','Lunch','12:45','13:25'],
+]);
+const LAST_DAY_P=rows([
+  ['p1','1st Period','08:40','09:07'],
+  ['p2','2nd Period','09:12','09:39'],
+  ['p3','3rd Period','09:44','10:11'],
+  ['av','Advisory','10:16','10:32'],
+  ['p4','4th Period','10:37','11:04'],
+  ['p5','5th Period','11:09','11:36'],
+  ['p6','6th Period','11:41','12:08'],
+  ['p7','7th Period','12:13','12:40'],
+  ['ln','Lunch','12:40','13:10'],
+]);
+const SPRINGFEST_P=rows([
+  ['p1','1st Period','08:40','09:17'],
+  ['p2','2nd Period','09:22','09:59'],
+  ['p3','3rd Period','10:04','10:41'],
+  ['av','Advisory','10:46','11:03'],
+  ['p4','4th Period','11:08','11:45'],
+  ['p5','5th Period','11:50','12:27'],
+  ['p6','6th Period','12:32','13:09'],
+  ['p7','7th Period','13:14','13:51'],
+  ['ln','Lunch','13:51','14:21'],
+  ['sf','SpringFest','14:21','15:45'],
+]);
+function fin(label,pill,type,p){return {label,pill,type,isFinal:true,p};}
+const OVERRIDES = {
+  // Fall 2026 finals
+  '2026-12-14':fin('Mon · Dec 14 · Finals','Mon Dec 14','Finals · 1st & 2nd',finalDay(1,2)),
+  '2026-12-15':fin('Tue · Dec 15 · Finals','Tue Dec 15','Finals · 4th & 6th',finalDay(4,6)),
+  '2026-12-16':fin('Wed · Dec 16 · Finals','Wed Dec 16','Finals · 3rd & 5th',finalDay(3,5)),
+  '2026-12-17':fin('Thu · Dec 17 · Finals','Thu Dec 17','Finals · 7th',FINAL_7),
+  '2026-12-18':fin('Fri · Dec 18 · Last Day','Fri Dec 18','Last Day of Semester',LAST_DAY_P),
+  // Spring 2027
+  '2027-05-07':{label:'Fri · May 7 · SpringFest',type:'SpringFest',p:SPRINGFEST_P},
+  '2027-05-26':fin('Wed · May 26 · Finals','Wed May 26','Finals · 1st & 2nd',finalDay(1,2)),
+  '2027-05-27':fin('Thu · May 27 · Finals','Thu May 27','Finals · 4th & 6th',finalDay(4,6)),
+  '2027-05-28':fin('Fri · May 28 · Finals','Fri May 28','Finals · 3rd & 5th',finalDay(3,5)),
+  '2027-06-01':fin('Tue · Jun 1 · Finals','Tue Jun 1','Finals · 7th',FINAL_7),
+  '2027-06-02':fin('Wed · Jun 2 · Last Day','Wed Jun 2','Last Day of Semester',LAST_DAY_P),
+};
 const FINALS_DATES=Object.keys(OVERRIDES).filter(d=>OVERRIDES[d].isFinal).sort();
 
 // No-school days for students (SFUSD 2026-27). Single days have s === e.
@@ -541,8 +592,12 @@ function setTab(d){activeTab=d;renderTabs();renderFinals();renderTable(getSched(
 function renderFinals(){
   const el=document.getElementById('finals');
   const iso=todayISO();
-  if(!FINALS_DATES.length||iso>FINALS_DATES[FINALS_DATES.length-1]){el.innerHTML='';return;}
-  const pills=FINALS_DATES.map(dt=>{
+  // Only the current finals week: upcoming days (past ones dropped), shown from a week before it starts.
+  const DAY=864e5,at=s=>new Date(s+'T00:00:00').getTime();
+  const upcoming=FINALS_DATES.filter(d=>d>=iso);
+  if(!upcoming.length||at(upcoming[0])-at(iso)>7*DAY){el.innerHTML='';return;}
+  const week=upcoming.filter(d=>at(d)-at(upcoming[0])<=10*DAY);
+  const pills=week.map(dt=>{
     const o=OVERRIDES[dt];
     const lbl=o.pill||o.label.replace(/ · Finals| · Make-Up/,'').replace(' · ',' ');
     const isToday=dt===iso;
