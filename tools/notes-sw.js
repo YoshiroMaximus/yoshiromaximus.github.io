@@ -1,8 +1,8 @@
-// Service worker for Notes — caches app shell only.
+// Service worker for Notes, caches app shell only.
 // API calls (/api/notes/*) are never cached: they require live auth and would
 // produce stale or duplicate writes if served from cache.
 
-const VERSION = 'notes-v1';
+const VERSION = 'notes-v2';
 const SHELL = [
   '/tools/notes.html',
   '/tools/notes.webmanifest',
@@ -29,7 +29,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
-  // Never intercept API calls — always go to network.
+  // Never intercept API calls, always go to network.
   if (url.pathname.startsWith('/api/')) return;
 
   // Only handle GETs.

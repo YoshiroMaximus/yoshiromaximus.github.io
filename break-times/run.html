@@ -774,7 +774,7 @@
     ctx.fillText(isMobile ? 'tap a row to buy  ·  tap here to close' : '↑↓ navigate  ·  enter buy  ·  esc / tap to close', cx, H - 26);
     hitAreas.push({ x: cx - 180, y: H - 44, w: 360, h: 32, action: closeShop });
 
-    // Close button — top-right
+    // Close button, top-right
     ctx.textAlign = 'right';
     ctx.font = '400 16px "DM Mono", monospace';
     ctx.fillStyle = text;
@@ -1016,7 +1016,7 @@
       ctx.fillText('◆  ' + coins + (coinsCollected > 0 && state === 'run' ? '  +' + coinsCollected : ''), hudR, hudT + 34);
     }
 
-    // Boost indicator — bottom-left button (tappable while running)
+    // Boost indicator, bottom-left button (tappable while running)
     if (state === 'run') {
       const bbW = 96, bbH = 32;
       const bbX = 22, bbY = H - 32 - bbH;
@@ -1041,7 +1041,7 @@
       hitAreas.push({ x: bbX - 6, y: bbY - 6, w: bbW + 12, h: bbH + 12, action: doBoost });
     }
 
-    // Pause button — top-right, below coins
+    // Pause button, top-right, below coins
     if (state === 'run' || state === 'paused') {
       const pSize = 36;
       const pX = W - 22 - pSize;
@@ -1091,7 +1091,7 @@
       if (mode === 'daily') {
         ctx.font = '300 10px "DM Mono", monospace';
         ctx.fillStyle = '#c8a020';
-        const lbl = dailyHi > 0 ? "today's best  " + String(dailyHi).padStart(6, '0') : "today's best  —";
+        const lbl = dailyHi > 0 ? "today's best  " + String(dailyHi).padStart(6, '0') : "today's best  -";
         ctx.fillText(lbl, W/2, midY - 44);
       } else if (hiScore > 0) {
         ctx.font = '300 10px "DM Mono", monospace';
@@ -1241,7 +1241,7 @@
 
       ctx.font = '400 48px "DM Mono", monospace';
       ctx.fillStyle = text;
-      ctx.fillText('—', W/2, midY - 56);
+      ctx.fillText('-', W/2, midY - 56);
 
       ctx.font = '400 22px "DM Mono", monospace';
       ctx.fillStyle = isNew ? '#c8a020' : text;

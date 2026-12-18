@@ -81,7 +81,7 @@ canvas{display:block;cursor:default;touch-action:none;}
 </div>
 <script>
 // ─── audio ───────────────────────────────────────────────────────────────
-// Tracks are listed here so a music selector can be dropped in later — just
+// Tracks are listed here so a music selector can be dropped in later, just
 // add entries and render a <select> bound to setTrack(id).
 const TRACKS=[
   {id:'pikmin',   name:"Pikmin · Today's Results",   src:'https://r2.sn4k.org/audio/pikmintodaysresults.mp3'},
@@ -98,7 +98,7 @@ const volLabel=document.getElementById('vol-label');
 const trackSelect=document.getElementById('track-select');
 TRACKS.forEach(t=>{const o=document.createElement('option'); o.value=t.id; o.textContent=t.name; trackSelect.appendChild(o);});
 trackSelect.addEventListener('change',e=>{setTrack(e.target.value); dismissHint();});
-// Default to muted — user opts into music by clicking ♪. The hint guides them.
+// Default to muted, user opts into music by clicking ♪. The hint guides them.
 let muted=localStorage.getItem('gambit_muted')!=='0';
 let hintSeen=localStorage.getItem('gambit_music_hint')==='1';
 let volume=Math.max(0,Math.min(1,parseFloat(localStorage.getItem('gambit_vol'))));
@@ -276,7 +276,7 @@ const SHOP_CATALOG=[
   {id:'knight',name:'+1 Knight',cost:160,desc:'Add a knight to your roster.'},
   {id:'bishop',name:'+1 Bishop',cost:160,desc:'Add a bishop to your roster.'},
   {id:'rook',  name:'+1 Rook',  cost:220,desc:'Add a rook to your roster.'},
-  {id:'queen', name:'+1 Queen', cost:280,desc:'Add a queen — cost scales with how many you own.'},
+  {id:'queen', name:'+1 Queen', cost:280,desc:'Add a queen, cost scales with how many you own.'},
 ];
 const QUEEN_COSTS=[280,520,940,1700,3200];
 // Prices scale with how deep you are in the run.
@@ -298,7 +298,7 @@ let pawnSidewaysUsed=new Set();
 const GAMBIT_BY_ID=Object.fromEntries(ALL_GAMBITS.map(g=>[g.id,g]));
 function gLvl(id){return gambitLevels[id]||0;}
 function gambitLabel(id){return `${GAMBIT_BY_ID[id].name} ${ROMAN[gLvl(id)]}`;}
-function gambitTooltip(id){const g=GAMBIT_BY_ID[id],l=gLvl(id);return `${g.name} ${ROMAN[l]} — ${g.tiers[l-1]}`;}
+function gambitTooltip(id){const g=GAMBIT_BY_ID[id],l=gLvl(id);return `${g.name} ${ROMAN[l]}: ${g.tiers[l-1]}`;}
 function pluralRetries(n){return `${n} retr${n===1?'y':'ies'}`;}
 function hexCanTarget(p){
   if(!p||p.color!=='black'||p.type==='king') return false;
@@ -363,7 +363,7 @@ function isScheduledShop(){
 }
 function isFinalEncounter(){return gameMode==='campaign'&&encounter===6;}
 
-// Rainbow text helper — cycles hue per character + over time
+// Rainbow text helper, cycles hue per character + over time
 function drawRainbowText(text,x,y,font){
   ctx.font=font;
   const t=performance.now()/1000;
@@ -630,7 +630,7 @@ function setupBattle(){
   hexUsesLeft=gLvl('hex'); hexMode=false;
   pawnSidewaysUsed=new Set();
 
-  // Fortune gambit — tile count scales with level
+  // Fortune gambit, tile count scales with level
   goldTiles=[];
   const fort=gLvl('fortune');
   if(fort>0){
@@ -749,7 +749,7 @@ function doAIMove(){
 
   const enc=currentEncounter();
 
-  // Checkmate in 1 — always take it
+  // Checkmate in 1, always take it
   for(const m of moves){
     const nb=applyMove(board,m.from[0],m.from[1],m.to[0],m.to[1]);
     if(getAllLegal(nb,'white').length===0&&inCheck(nb,'white')){execAI(m); return;}
@@ -791,7 +791,7 @@ function doAIMove(){
     const alreadyThreatened=getAllLegal(board,'white').some(wm=>wm.to[0]===fr&&wm.to[1]===fc);
     if(alreadyThreatened&&target) score+=PIECE_VALUE[piece.type]*3;
 
-    // Random chaos — occasional wild surges make AI unpredictable
+    // Random chaos, occasional wild surges make AI unpredictable
     const prof=diffProfile();
     if(Math.random()<prof.chaos) score+=Math.random()*30;
 
@@ -836,7 +836,7 @@ function execAI({from:[fr,fc],to:[tr,tc]}){
 
 // ─── battle end ───────────────────────────────────────────────────────────
 function syncRosterToSurvivors(){
-  // Pieces that died this battle stay dead — must be re-bought in the shop.
+  // Pieces that died this battle stay dead, must be re-bought in the shop.
   const survivors={queen:0,rook:0,bishop:0,knight:0,pawns:0};
   for(let r=0;r<6;r++) for(let c=0;c<6;c++){
     const p=board[r][c]; if(!p||p.color!=='white') continue;
@@ -1062,7 +1062,7 @@ function drawBoard(){
     const modLabel={fog:'Fog of War',mines:'Minefield',kinghill:'King of the Hill'}[battleModifier]||battleModifier;
     const modDesc={
       fog:'Enemy pieces hidden when not nearby.',
-      mines:'Two squares are mined — step with care.',
+      mines:'Two squares are mined. Step with care.',
       kinghill:'Place your King on the center to win.'
     }[battleModifier]||'';
     ctx.font=`500 16px 'DM Mono',monospace`; ctx.fillStyle=C.text;
@@ -1119,9 +1119,9 @@ function drawTooltip(){
 }
 
 const MOD_DESCS={
-  fog:'Fog of War — enemy pieces hidden when no white piece is within 2 squares.',
-  mines:'Minefield — two hidden squares destroy any piece that lands on them.',
-  kinghill:'King of the Hill — move your King to the center 2×2 to win.',
+  fog:'Fog of War: enemy pieces hidden when no white piece is within 2 squares.',
+  mines:'Minefield: two hidden squares destroy any piece that lands on them.',
+  kinghill:'King of the Hill: move your King to the center 2×2 to win.',
 };
 
 function drawHUD(hx,by,mobile){
@@ -1174,7 +1174,7 @@ function drawHUD(hx,by,mobile){
       const lw=ctx.measureText(label).width;
       ctx.fillText(label,W-lw-16,top);
       hitAreas.push({x:W-lw-20,y:top-4,w:lw+12,h:22,action:()=>{if(turnColor==='white'&&!aiThinking){hexMode=!hexMode; if(hexMode){selected=null; validMoves=[];}}}});
-      tooltipZones.push({x:W-lw-20,y:top-4,w:lw+12,h:22,text:`Hex — ${hexUsesLeft} use${hexUsesLeft===1?'':'s'} left. Click an enemy piece to remove it.`});
+      tooltipZones.push({x:W-lw-20,y:top-4,w:lw+12,h:22,text:`Hex: ${hexUsesLeft} use${hexUsesLeft===1?'':'s'} left. Click an enemy piece to remove it.`});
     }
     if(bloodlustBonus){
       const label='[skip bonus]';
@@ -1242,11 +1242,11 @@ function drawHUD(hx,by,mobile){
   if(hexUsesLeft>0){
     ctx.font=`500 12px 'DM Mono',monospace`;
     ctx.fillStyle=hexMode?C.text:C.muted;
-    const label=hexMode?'[ H ]  hex — click enemy':`[ H ]  hex — ${hexUsesLeft} left`;
+    const label=hexMode?'[ H ]  hex: click enemy':`[ H ]  hex: ${hexUsesLeft} left`;
     ctx.fillText(label,hx,y);
     const lw=ctx.measureText(label).width;
     hitAreas.push({x:hx-2,y:y-2,w:lw+6,h:20,action:()=>{if(turnColor==='white'&&!aiThinking){hexMode=!hexMode; if(hexMode){selected=null; validMoves=[];}}}});
-    tooltipZones.push({x:hx-2,y:y-2,w:lw+6,h:20,text:`Hex — ${hexUsesLeft} use${hexUsesLeft===1?'':'s'} left. Click an enemy piece to remove it.`});
+    tooltipZones.push({x:hx-2,y:y-2,w:lw+6,h:20,text:`Hex: ${hexUsesLeft} use${hexUsesLeft===1?'':'s'} left. Click an enemy piece to remove it.`});
     y+=lh;
   }
 
@@ -1412,7 +1412,7 @@ function drawGambitPick(){
     ctx.fillText(dots,cx,cy-30);
 
     ctx.font=`300 10px 'DM Mono',monospace`; ctx.fillStyle=isUpgrade?'#c89020':C.muted;
-    ctx.fillText(isUpgrade?`upgrade → ${ROMAN[nextLvl]}`:`new — ${ROMAN[nextLvl]}`,cx,cy-13);
+    ctx.fillText(isUpgrade?`upgrade → ${ROMAN[nextLvl]}`:`new: ${ROMAN[nextLvl]}`,cx,cy-13);
 
     ctx.font=`300 9px 'DM Mono',monospace`; ctx.fillStyle=C.text;
     let ty=cy+5;
@@ -1474,7 +1474,7 @@ function drawShop(){
     ctx.fillText(atCap?(item.id==='pawn'?'pawn row full':'back rank full'):item.desc,ox+14,oy+36);
     ctx.textAlign='right';
     ctx.font=`400 11px 'DM Mono',monospace`; ctx.fillStyle=canAfford?'#c8a020':C.muted;
-    ctx.fillText(atCap?'—':`◆ ${cost}`,ox+itemW-14,oy+itemH/2);
+    ctx.fillText(atCap?'-':`◆ ${cost}`,ox+itemW-14,oy+itemH/2);
 
     if(canAfford) hitAreas.push({x:ox,y:oy,w:itemW,h:itemH,action:()=>buyItem(item.id,cost)});
     oy+=itemH+gap;
@@ -1579,11 +1579,11 @@ function drawRetryPrompt(){
   ctx.font=`400 36px 'DM Mono',monospace`; ctx.fillStyle=C.text;
   ctx.fillText('defeated',W/2,H*0.34);
   ctx.font=`300 12px 'DM Mono',monospace`; ctx.fillStyle=C.muted;
-  ctx.fillText(`${enc.name}  —  encounter ${encounter+1}`,W/2,H*0.34+34);
+  ctx.fillText(`${enc.name}  ·  encounter ${encounter+1}`,W/2,H*0.34+34);
   ctx.font=`400 13px 'DM Mono',monospace`; ctx.fillStyle='#7a9490';
   ctx.fillText(`↺  ${pluralRetries(retriesLeft)} left from your wager`,W/2,H*0.34+62);
   ctx.font=`300 10px 'DM Mono',monospace`; ctx.fillStyle=C.muted;
-  ctx.fillText('pieces and gold restore to start of battle — wager bet stays lost',W/2,H*0.34+82);
+  ctx.fillText('pieces and gold restore to start of battle. wager bet stays lost',W/2,H*0.34+82);
 
   drawActionButton(H*0.6,`retry battle  (${retriesLeft} left)`,()=>{
     retriesLeft--;
@@ -1680,9 +1680,9 @@ function drawOverlay(){
 
   } else if(phase==='gameover'){
     ctx.font=`400 58px 'DM Mono',monospace`; ctx.fillStyle=C.text;
-    ctx.fillText('—',W/2,H*0.36);
+    ctx.fillText('-',W/2,H*0.36);
     ctx.font=`400 14px 'DM Mono',monospace`; ctx.fillStyle=C.muted;
-    ctx.fillText(gameMode==='infinite'?`depth ${encounter+1}  —  ${currentEncounter().name}`:`encounter ${encounter+1}  —  ${currentEncounter().name}`,W/2,H*0.36+52);
+    ctx.fillText(gameMode==='infinite'?`depth ${encounter+1}  ·  ${currentEncounter().name}`:`encounter ${encounter+1}  ·  ${currentEncounter().name}`,W/2,H*0.36+52);
     if(wager>0){
       ctx.font=`300 10px 'DM Mono',monospace`; ctx.fillStyle='#b04040';
       ctx.fillText(`lost wager of  ${wager}g`,W/2,H*0.36+72);
@@ -1727,32 +1727,32 @@ function toggleHelp(){showHelp=!showHelp; if(showHelp) helpScroll=0;}
 const HELP_SECTIONS=[
   {h:'the goal',
    lines:[
-     'campaign — beat all 7 encounters in a row to win the run.',
-     'infinite — go as deep as you can; bosses appear every 5 waves',
+     'campaign: beat all 7 encounters in a row to win the run.',
+     'infinite: go as deep as you can; bosses appear every 5 waves',
      'and there is no end, just a high-score depth.',
      'each round is a 6×6 chess battle. capture the enemy king, or',
      'leave them with no legal moves, to win.',
    ]},
   {h:'a round, step by step',
    lines:[
-     '1. wager — bet gold AND set how many retries you get on loss.',
+     '1. wager: bet gold AND set how many retries you get on loss.',
      '   pass = 3 retries, risky = 2, bold = 1, all in = 0.',
-     '2. battle — play chess on a 6×6 board against the AI.',
-     '3. round score — gold, captures, and a time bonus tally up.',
-     '4. gambit pick — choose a new permanent power (2 after a boss).',
-     '5. shop — appears after bosses, or if your roster gets thin.',
+     '2. battle: play chess on a 6×6 board against the AI.',
+     '3. round score: gold, captures, and a time bonus tally up.',
+     '4. gambit pick: choose a new permanent power (2 after a boss).',
+     '5. shop: appears after bosses, or if your roster gets thin.',
    ]},
   {h:'pieces & promotion',
    lines:[
      'pawns promote to queens on the far rank (rank 5).',
-     'pieces that die in battle stay dead — you must rebuy them in',
+     'pieces that die in battle stay dead, so you must rebuy them in',
      'the shop. you start each run with 1 rook + 3 pawns + king.',
    ]},
-  {h:'gambits — three tiers each (I, II, III)',
+  {h:'gambits: three tiers each (I, II, III)',
    lines:[
      'permanent powers you collect between rounds.',
      'picking the same gambit again upgrades it: I → II → III.',
-     'each level makes the effect stronger — necromancer goes from',
+     'each level makes the effect stronger: necromancer goes from',
      '50% pawn → always pawn → the captured piece type. hex goes',
      'from 1 use → 2 → 3. each gambit has its own progression.',
      'hover any gambit in the HUD to see its current tier description.',
@@ -1760,7 +1760,7 @@ const HELP_SECTIONS=[
   {h:'wager & retries',
    lines:[
      'wager: bet gold this round. win it back with a multiplier on',
-     'victory, lose it on defeat. but the wager also sets retries —',
+     'victory, lose it on defeat. but the wager also sets retries:',
      'the safer the bet, the more chances you get if you lose the',
      'battle. on retry, pieces and gold restore to start of battle,',
      'but the wager bet stays lost. all in = no safety net.',
@@ -1768,15 +1768,15 @@ const HELP_SECTIONS=[
   {h:'battle modifiers',
    lines:[
      'each battle rolls a random twist (sometimes none):',
-     '· fog of war — enemy pieces hidden when no white piece is near',
-     '· minefield — two hidden squares destroy whatever steps on them',
-     '· king of the hill — move your king to the center 2×2 to win',
+     '· fog of war: enemy pieces hidden when no white piece is near',
+     '· minefield: two hidden squares destroy whatever steps on them',
+     '· king of the hill: move your king to the center 2×2 to win',
    ]},
   {h:'random events',
    lines:[
      'every 5 moves (or 3 with chaos theory) something happens:',
      'reinforcements, blunders, earthquakes, gold rain, swaps, etc.',
-     'they can swing a game — adapt to them.',
+     'they can swing a game, so adapt to them.',
    ]},
   {h:'controls',
    mobile:[
@@ -1786,20 +1786,20 @@ const HELP_SECTIONS=[
    ],
    lines:[
      'click your piece, then click a highlighted square to move.',
-     'H — activate hex (if owned + unused).',
-     'Esc — deselect, or cancel hex / skip bonus move.',
-     'arrow keys on title screen — change difficulty. enter — begin.',
+     'H: activate hex (if owned + unused).',
+     'Esc: deselect, or cancel hex / skip bonus move.',
+     'arrow keys on title screen: change difficulty. enter: begin.',
    ]},
   {h:'difficulty',
    lines:[
-     'easy — AI plays loose and noisy.',
-     'medium — default, bosses play optimally.',
-     'hard — AI almost always picks one of the best moves.',
-     'grandmaster — AI plays optimally every turn.',
+     'easy: AI plays loose and noisy.',
+     'medium: default, bosses play optimally.',
+     'hard: AI almost always picks one of the best moves.',
+     'grandmaster: AI plays optimally every turn.',
    ]},
 ];
 
-// Memoized wrap of HELP_SECTIONS keyed by column width — the lines never change,
+// Memoized wrap of HELP_SECTIONS keyed by column width, the lines never change,
 // only the column width does (and only on resize).
 const helpWrapCache=new Map();
 function wrappedHelp(width,mobile,bodyPx){
@@ -1835,7 +1835,7 @@ function drawHelpOverlay(){
   ctx.font=`500 ${titlePx}px 'DM Mono',monospace`; ctx.fillStyle=C.text;
   ctx.fillText('how to play',colX,y); y+=titleGap;
   ctx.font=`300 ${bodyPx}px 'DM Mono',monospace`; ctx.fillStyle=C.muted;
-  ctx.fillText(isMobile?'chess · roguelite · wager — tap to close':'chess · roguelite · wager — click anywhere or press ? / Esc to close',colX,y); y+=isMobile?20:24;
+  ctx.fillText(isMobile?'chess · roguelite · wager · tap to close':'chess · roguelite · wager · click anywhere or press ? / Esc to close',colX,y); y+=isMobile?20:24;
 
   const renderCol=(sections,x,cy)=>{
     sections.forEach(sec=>{
@@ -1975,7 +1975,7 @@ canvas.addEventListener('click',e=>{
     }
 
     if(bloodlustBonus){
-      // Click-outside no longer ends the bonus — only Escape or the "skip" HUD button.
+      // Click-outside no longer ends the bonus, only Escape or the "skip" HUD button.
       if(!cell){selected=null; validMoves=[]; return;}
       const [r,c]=cell;
       if(selected){

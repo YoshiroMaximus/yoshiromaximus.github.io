@@ -1,9 +1,9 @@
-// Service worker for the bell schedule — caches the app shell for offline use.
+// Service worker for the bell schedule, caches the app shell for offline use.
 // Bump VERSION when bell-schedule.html changes so installed PWAs refresh their
 // offline copy (network-first picks up edits online, but the offline fallback
 // only updates after a successful online load).
 
-const VERSION = 'bell-v4';
+const VERSION = 'bell-v5';
 const SHELL = [
   '/tools/bell-schedule.html',
   '/tools/bell.webmanifest',
@@ -34,7 +34,7 @@ function stash(req, res) {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
-  // Never intercept API calls — always go to network.
+  // Never intercept API calls, always go to network.
   if (url.pathname.startsWith('/api/')) return;
 
   // Only handle GETs.

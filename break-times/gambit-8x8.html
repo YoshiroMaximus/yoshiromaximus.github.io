@@ -209,7 +209,7 @@ const SHOP_CATALOG=[
   {id:'knight',name:'+1 Knight',cost:160,desc:'Add a knight to your roster.'},
   {id:'bishop',name:'+1 Bishop',cost:160,desc:'Add a bishop to your roster.'},
   {id:'rook',  name:'+1 Rook',  cost:220,desc:'Add a rook to your roster.'},
-  {id:'queen', name:'+1 Queen', cost:280,desc:'Add a queen — cost scales with how many you own.'},
+  {id:'queen', name:'+1 Queen', cost:280,desc:'Add a queen, cost scales with how many you own.'},
 ];
 const QUEEN_COSTS=[280,520,940,1700,3200];
 function priceMult(){return 1+encounter*0.18;}
@@ -816,7 +816,7 @@ function drawBoard(){
     const modLabel={fog:'Fog of War',mines:'Minefield',kinghill:'King of the Hill'}[battleModifier]||battleModifier;
     const modDesc={
       fog:'Enemy pieces hidden when not nearby.',
-      mines:'Two squares are mined — step with care.',
+      mines:'Two squares are mined. Step with care.',
       kinghill:'Place your King on the center 2×2 to win.'
     }[battleModifier]||'';
     ctx.font=`500 16px 'DM Mono',monospace`; ctx.fillStyle=C.text;
@@ -870,9 +870,9 @@ function drawTooltip(){
 }
 
 const MOD_DESCS={
-  fog:'Fog of War — enemy pieces hidden when no white piece is within 2 squares.',
-  mines:'Minefield — two hidden squares destroy any piece that lands on them.',
-  kinghill:'King of the Hill — move your King to the center 2×2 to win.',
+  fog:'Fog of War: enemy pieces hidden when no white piece is within 2 squares.',
+  mines:'Minefield: two hidden squares destroy any piece that lands on them.',
+  kinghill:'King of the Hill: move your King to the center 2×2 to win.',
 };
 
 function drawHUD(hx,by,mobile){
@@ -912,7 +912,7 @@ function drawHUD(hx,by,mobile){
         const tw=ctx.measureText(g.name).width;
         if(cx+tw>W-16){cx=hx; y3+=18;}
         ctx.fillText(g.name,cx,y3);
-        tooltipZones.push({x:cx-2,y:y3-2,w:tw+4,h:16,text:`${g.name} — ${g.desc}`});
+        tooltipZones.push({x:cx-2,y:y3-2,w:tw+4,h:16,text:`${g.name}: ${g.desc}`});
         cx+=tw+14;
       });
     }
@@ -923,7 +923,7 @@ function drawHUD(hx,by,mobile){
       const lw=ctx.measureText(label).width;
       ctx.fillText(label,W-lw-16,top);
       hitAreas.push({x:W-lw-20,y:top-4,w:lw+12,h:22,action:()=>{if(turnColor==='white'&&!aiThinking){hexMode=!hexMode; if(hexMode){selected=null; validMoves=[];}}}});
-      tooltipZones.push({x:W-lw-20,y:top-4,w:lw+12,h:22,text:'Hex — once per battle, remove any non-king enemy piece.'});
+      tooltipZones.push({x:W-lw-20,y:top-4,w:lw+12,h:22,text:'Hex: once per battle, remove any non-king enemy piece.'});
     }
     if(bloodlustBonus){
       const label='[skip bonus]';
@@ -972,7 +972,7 @@ function drawHUD(hx,by,mobile){
       ctx.font=`400 12px 'DM Mono',monospace`; ctx.fillStyle=C.text;
       ctx.fillText(g.name,hx,y);
       const tw=ctx.measureText(g.name).width;
-      tooltipZones.push({x:hx-2,y:y-2,w:tw+6,h:18,text:`${g.name} — ${g.desc}`});
+      tooltipZones.push({x:hx-2,y:y-2,w:tw+6,h:18,text:`${g.name}: ${g.desc}`});
       y+=lh*0.95;
     });
     y+=4;
@@ -980,11 +980,11 @@ function drawHUD(hx,by,mobile){
   if(ownedGambits.includes('hex')&&!hexUsed){
     ctx.font=`500 12px 'DM Mono',monospace`;
     ctx.fillStyle=hexMode?C.text:C.muted;
-    const label=hexMode?'[ H ]  hex — click enemy':'[ H ]  hex — ready';
+    const label=hexMode?'[ H ]  hex: click enemy':'[ H ]  hex: ready';
     ctx.fillText(label,hx,y);
     const lw=ctx.measureText(label).width;
     hitAreas.push({x:hx-2,y:y-2,w:lw+6,h:20,action:()=>{if(turnColor==='white'&&!aiThinking){hexMode=!hexMode; if(hexMode){selected=null; validMoves=[];}}}});
-    tooltipZones.push({x:hx-2,y:y-2,w:lw+6,h:20,text:'Hex — once per battle, remove any non-king enemy piece.'});
+    tooltipZones.push({x:hx-2,y:y-2,w:lw+6,h:20,text:'Hex: once per battle, remove any non-king enemy piece.'});
     y+=lh;
   }
   if(bloodlustBonus){
@@ -1172,7 +1172,7 @@ function drawShop(){
     ctx.fillText(atCap?(item.id==='pawn'?'pawn row full':'back rank full'):item.desc,ox+14,oy+36);
     ctx.textAlign='right';
     ctx.font=`400 11px 'DM Mono',monospace`; ctx.fillStyle=canAfford?'#c8a020':C.muted;
-    ctx.fillText(atCap?'—':`◆ ${cost}`,ox+itemW-14,oy+itemH/2);
+    ctx.fillText(atCap?'-':`◆ ${cost}`,ox+itemW-14,oy+itemH/2);
     if(canAfford) hitAreas.push({x:ox,y:oy,w:itemW,h:itemH,action:()=>buyItem(item.id,cost)});
     oy+=itemH+gap;
   });
@@ -1295,9 +1295,9 @@ function drawOverlay(){
 
   } else if(phase==='gameover'){
     ctx.font=`400 58px 'DM Mono',monospace`; ctx.fillStyle=C.text;
-    ctx.fillText('—',W/2,H*0.36);
+    ctx.fillText('-',W/2,H*0.36);
     ctx.font=`400 14px 'DM Mono',monospace`; ctx.fillStyle=C.muted;
-    ctx.fillText(`encounter ${encounter+1}  —  ${ENCOUNTERS[encounter].name}`,W/2,H*0.36+52);
+    ctx.fillText(`encounter ${encounter+1}  ·  ${ENCOUNTERS[encounter].name}`,W/2,H*0.36+52);
     if(wager>0){
       ctx.font=`300 10px 'DM Mono',monospace`; ctx.fillStyle='#b04040';
       ctx.fillText(`lost wager of  ${wager}g`,W/2,H*0.36+72);
@@ -1351,16 +1351,16 @@ const HELP_SECTIONS=[
    ]},
   {h:'a round, step by step',
    lines:[
-     '1. wager — bet gold for a multiplier on your win reward.',
-     '2. battle — play chess on an 8×8 board against the AI.',
-     '3. round score — gold, captures, and a time bonus tally up.',
-     '4. gambit pick — choose a new permanent power (2 after a boss).',
-     '5. shop — appears after bosses, or if your roster gets thin.',
+     '1. wager: bet gold for a multiplier on your win reward.',
+     '2. battle: play chess on an 8×8 board against the AI.',
+     '3. round score: gold, captures, and a time bonus tally up.',
+     '4. gambit pick: choose a new permanent power (2 after a boss).',
+     '5. shop: appears after bosses, or if your roster gets thin.',
    ]},
   {h:'pieces & promotion',
    lines:[
      'pawns promote to queens on rank 7 (the far rank).',
-     'pieces that die in battle stay dead — you must rebuy them in',
+     'pieces that die in battle stay dead, so you must rebuy them in',
      'the shop. you start each run with 1 rook + 3 pawns + king.',
    ]},
   {h:'gambits',
@@ -1374,15 +1374,15 @@ const HELP_SECTIONS=[
   {h:'battle modifiers',
    lines:[
      'each battle rolls a random twist (sometimes none):',
-     '· fog of war — enemy pieces hidden when no white piece is near',
-     '· minefield — two hidden squares destroy whatever steps on them',
-     '· king of the hill — move your king to the center 2×2 to win',
+     '· fog of war: enemy pieces hidden when no white piece is near',
+     '· minefield: two hidden squares destroy whatever steps on them',
+     '· king of the hill: move your king to the center 2×2 to win',
    ]},
   {h:'random events',
    lines:[
      'every 5 moves (or 3 with chaos theory) something happens:',
      'reinforcements, blunders, earthquakes, gold rain, swaps, etc.',
-     'they can swing a game — adapt to them.',
+     'they can swing a game, so adapt to them.',
    ]},
   {h:'controls',
    mobile:[
@@ -1392,9 +1392,9 @@ const HELP_SECTIONS=[
    ],
    lines:[
      'click your piece, then click a highlighted square to move.',
-     'H — activate hex (if owned + unused).',
-     'Esc — deselect, or cancel hex / skip bonus move.',
-     'enter — begin run from title screen.',
+     'H: activate hex (if owned + unused).',
+     'Esc: deselect, or cancel hex / skip bonus move.',
+     'enter: begin run from title screen.',
    ]},
 ];
 
@@ -1428,7 +1428,7 @@ function drawHelpOverlay(){
   ctx.font=`500 ${titlePx}px 'DM Mono',monospace`; ctx.fillStyle=C.text;
   ctx.fillText('how to play',colX,y); y+=titleGap;
   ctx.font=`300 ${bodyPx}px 'DM Mono',monospace`; ctx.fillStyle=C.muted;
-  ctx.fillText(isMobile?'8×8 · chess · roguelite — tap to close':'8×8 · chess · roguelite — click anywhere or press ? / Esc to close',colX,y); y+=isMobile?20:24;
+  ctx.fillText(isMobile?'8×8 · chess · roguelite · tap to close':'8×8 · chess · roguelite · click anywhere or press ? / Esc to close',colX,y); y+=isMobile?20:24;
   const renderCol=(sections,x,cy)=>{
     sections.forEach(sec=>{
       ctx.font=`500 ${headerPx}px 'DM Mono',monospace`; ctx.fillStyle='#c8a020';

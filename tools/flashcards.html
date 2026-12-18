@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Flashcards">
   <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
-  <title>Flashcards — Yoshiro</title>
+  <title>Flashcards · Yoshiro</title>
   <link rel="icon" type="image/x-icon" href="/favistuff/favicon.ico">
   <link rel="apple-touch-icon" href="/favistuff/apple-touch-icon.png">
   <link rel="manifest" href="/favistuff/site.webmanifest">
@@ -679,7 +679,7 @@ DNA is replicated during the ___ phase || S
       setTimeout(() => loadLibraryDeck(id), 0);
     })();
 
-    // ── Deck-by-URL link (#src=<url>&ch=<chapter>) — used by study-hub pages ──
+    // ── Deck-by-URL link (#src=<url>&ch=<chapter>), used by study-hub pages ──
     (function tryHashSrc() {
       const m = location.hash.match(/[#&]src=([^&]+)/);
       if (!m) return;
@@ -831,7 +831,7 @@ DNA is replicated during the ___ phase || S
     }
 
     function subDeck(label, idxs) {
-      // Title is just the chapter name — the full deck name is redundant in the
+      // Title is just the chapter name, the full deck name is redundant in the
       // bar (and the "chapters" button gets you back to the whole deck).
       return {
         title: label,
@@ -1192,7 +1192,7 @@ DNA is replicated during the ___ phase || S
         if (!r.ok) throw new Error('Could not load library.');
         const { decks } = await r.json();
         if (!decks.length) {
-          list.innerHTML = '<p class="hint">No shared decks yet. Be the first — load a deck and click <em>share</em>.</p>';
+          list.innerHTML = '<p class="hint">No shared decks yet. Be the first: load a deck and click <em>share</em>.</p>';
           return;
         }
         list.innerHTML = '';

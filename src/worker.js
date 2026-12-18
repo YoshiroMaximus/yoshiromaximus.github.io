@@ -1,5 +1,5 @@
 // Worker entrypoint: serves /api/decks/* from R2, falls through to assets.
-// R2 layout: flashcards/<id>.json — one object per deck.
+// R2 layout: flashcards/<id>.json, one object per deck.
 
 const PREFIX = 'flashcards/';
 const ENC = new TextEncoder();
@@ -72,7 +72,7 @@ async function gambitSubmit(request, env) {
   const ip = request.headers.get('cf-connecting-ip') || 'anon';
   if (env.RATE_LIMITER) {
     const { success } = await env.RATE_LIMITER.limit({ key: 'gambit:' + ip });
-    if (!success) return json({ error: 'Too many submissions — wait a minute.' }, 429);
+    if (!success) return json({ error: 'Too many submissions. Wait a minute.' }, 429);
   }
 
   let body;
@@ -154,7 +154,7 @@ async function runSubmit(request, env) {
   const ip = request.headers.get('cf-connecting-ip') || 'anon';
   if (env.RATE_LIMITER) {
     const { success } = await env.RATE_LIMITER.limit({ key: 'run:' + ip });
-    if (!success) return json({ error: 'Too many submissions — wait a minute.' }, 429);
+    if (!success) return json({ error: 'Too many submissions. Wait a minute.' }, 429);
   }
 
   let body;
@@ -187,7 +187,7 @@ async function runSubmit(request, env) {
 }
 
 // ─────────────── Notes API ───────────────
-// R2 layout: notes/<slug>.md — one markdown file per note.
+// R2 layout: notes/<slug>.md, one markdown file per note.
 // Auth: single hardcoded user. env.NOTES_USER + env.NOTES_PASSWORD.
 // Session: HttpOnly cookie `notes_auth` holding the password value.
 
@@ -264,7 +264,7 @@ async function notesLogin(request, env) {
   const ip = request.headers.get('cf-connecting-ip') || 'anon';
   if (env.RATE_LIMITER) {
     const { success } = await env.RATE_LIMITER.limit({ key: 'notes-login:' + ip });
-    if (!success) return json({ error: 'Too many attempts — wait a minute.' }, 429);
+    if (!success) return json({ error: 'Too many attempts. Wait a minute.' }, 429);
   }
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Invalid JSON.' }, 400); }
@@ -508,7 +508,7 @@ async function submitDeck(request, env) {
   const ip = request.headers.get('cf-connecting-ip') || 'anon';
   if (env.RATE_LIMITER) {
     const { success } = await env.RATE_LIMITER.limit({ key: ip });
-    if (!success) return json({ error: 'Rate limit exceeded — try again in a minute.' }, 429);
+    if (!success) return json({ error: 'Rate limit exceeded. Try again in a minute.' }, 429);
   }
 
   const raw = await request.text();
@@ -526,7 +526,7 @@ async function submitDeck(request, env) {
   const index = await loadHashIndex(env);
   const existingId = index[contentHash];
   if (existingId) {
-    // Verify the indexed deck still exists — a stale entry must not block submission.
+    // Verify the indexed deck still exists, a stale entry must not block submission.
     const dup = await env.R2.head(PREFIX + existingId + '.json');
     if (dup) {
       return json({
@@ -584,14 +584,14 @@ async function hashCards(cards) {
 
 // Dedup index: { contentHash: deckId }. Keyed outside PREFIX so it never
 // lists as a deck. Rebuilt from deck metadata if missing/corrupt. Concurrent
-// submits can lose an index entry (last write wins) — acceptable, the deck
+// submits can lose an index entry (last write wins); acceptable, the deck
 // itself is never lost, only future dup-detection for it.
 const HASH_INDEX_KEY = 'flashcards-index.json';
 
 async function loadHashIndex(env) {
   const obj = await env.R2.get(HASH_INDEX_KEY);
   if (obj) {
-    try { return await obj.json(); } catch { /* corrupt — rebuild */ }
+    try { return await obj.json(); } catch { /* corrupt, rebuild */ }
   }
   const idx = {};
   for await (const o of iterPrefix(env, PREFIX)) {

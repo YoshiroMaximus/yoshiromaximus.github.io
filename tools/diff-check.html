@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
-  Diff Finder — A free, open-source text comparison tool
-  Copyright (c) 2026 — MIT License
+  Diff Finder: a free, open-source text comparison tool
+  Copyright (c) 2026, MIT License
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/favistuff/apple-touch-icon.png">
   <link rel="manifest" href="/favistuff/site.webmanifest">
   <meta name="color-scheme" content="light dark">
-  <title>Diff Finder — Compare text, side-by-side</title>
+  <title>Diff Finder · Compare text, side-by-side</title>
   <meta name="description" content="A free, open-source text diff tool. Compare two texts side-by-side or unified, with word-level highlighting. Works offline in a single HTML file.">
   <meta property="og:title" content="Diff Finder">
   <meta property="og:description" content="A free, open-source, single-file text diff tool.">
@@ -828,7 +828,7 @@
     <section class="diff-result" id="diff-result" aria-live="polite" aria-label="Diff result">
       <div class="diff-empty">
         <div class="empty-title">No diff yet</div>
-        <div class="empty-sub">Type or paste text into both panes — the diff appears here automatically.</div>
+        <div class="empty-sub">Type or paste text into both panes and the diff appears here automatically.</div>
         <button id="btn-sample">Load a sample</button>
         <button id="btn-paste-both">Paste into both</button>
       </div>
@@ -858,7 +858,7 @@
         </svg>
       </button>
       <h2 id="help-title">Diff Finder</h2>
-      <p>Compare two pieces of text and see exactly what changed. Diffs are computed in your browser — nothing leaves your device.</p>
+      <p>Compare two pieces of text and see exactly what changed. Diffs are computed in your browser, so nothing leaves your device.</p>
 
       <h3>Keyboard shortcuts</h3>
       <dl>
@@ -872,7 +872,7 @@
       </dl>
 
       <h3>Tips</h3>
-      <p>Drag &amp; drop a file onto either pane to load it. Use <strong>Options → Ignore whitespace</strong> to compare code that has been reformatted. Use <strong>Copy shareable link</strong> to send your diff to someone else — the entire diff is encoded in the URL.</p>
+      <p>Drag &amp; drop a file onto either pane to load it. Use <strong>Options → Ignore whitespace</strong> to compare code that has been reformatted. Use <strong>Copy shareable link</strong> to send your diff to someone else. The entire diff is encoded in the URL.</p>
     </div>
   </div>
 
@@ -1093,7 +1093,7 @@
       // so they don't count as changes in stats.
       // We keep them in display but mark them visually as unchanged.
       // For simplicity here, we just demote them to 'equal' when both sides
-      // happen to have an empty at the right place — handled by eq above.
+      // happen to have an empty at the right place, handled by eq above.
       // For solo empties, also demote:
       ops = ops.map((op) => {
         if (op.type === 'insert' && normB[op.bi] === '') return { ...op, soft: true };
@@ -1409,7 +1409,7 @@
     if (a === '' && b === '') {
       resultEl.innerHTML = '<div class="diff-empty">'
         + '<div class="empty-title">No diff yet</div>'
-        + '<div class="empty-sub">Type or paste text into both panes — the diff appears here automatically.</div>'
+        + '<div class="empty-sub">Type or paste text into both panes and the diff appears here automatically.</div>'
         + '<button id="btn-sample">Load a sample</button>'
         + '<button id="btn-paste-both">Paste into both</button>'
         + '</div>';
@@ -1473,7 +1473,7 @@
       $('input-a').value = text;
       $('input-b').value = text;
       updateDiff();
-      toast('Pasted into both panes — now edit B to compare.');
+      toast('Pasted into both panes. Now edit B to compare.');
     } catch (e) {
       toast('Clipboard access denied', { error: true });
     }
@@ -1673,7 +1673,7 @@
           ta.value = text;
           updateDiff();
         } catch (e) {
-          toast('Clipboard access denied — use ⌘/Ctrl+V', { error: true });
+          toast('Clipboard access denied. Use ⌘/Ctrl+V', { error: true });
           ta.focus();
         }
       } else if (action === 'file') {
@@ -1936,7 +1936,7 @@ greet("Claude", "Hi");`;
       downloadFile('diff-finder.html', text, 'text/html;charset=utf-8');
       toast('Saved source as diff-finder.html');
     } catch (err) {
-      toast('Could not download source — use the page “Save As…” instead', { error: true, duration: 4000 });
+      toast('Could not download source. Use the page “Save As…” instead', { error: true, duration: 4000 });
     }
   });
 

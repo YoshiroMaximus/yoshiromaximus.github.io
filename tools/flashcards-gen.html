@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="FC Gen">
   <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
-  <title>Flashcard Generator — Yoshiro</title>
+  <title>Flashcard Generator · Yoshiro</title>
   <link rel="icon" type="image/x-icon" href="/favistuff/favicon.ico">
   <link rel="apple-touch-icon" href="/favistuff/apple-touch-icon.png">
   <link rel="manifest" href="/favistuff/site.webmanifest">
@@ -269,7 +269,7 @@
         <div class="pick-sub" id="pick-sub">Or paste text below</div>
       </div>
       <label class="field" style="margin-top:0.75rem">
-        <textarea id="text-in" placeholder="…or paste raw text here. Notes, a chapter, a study guide — whatever."></textarea>
+        <textarea id="text-in" placeholder="…or paste raw text here. Notes, a chapter, a study guide, whatever."></textarea>
       </label>
     </div>
 
@@ -287,7 +287,7 @@
       </label>
       <label class="field">
         <span class="lbl">Title (optional)</span>
-        <input type="text" id="title-in" placeholder="e.g. Bio Ch.4 — Cells">
+        <input type="text" id="title-in" placeholder="e.g. Bio Ch.4: Cells">
       </label>
       <label class="field">
         <span class="lbl">Focus (optional)</span>
@@ -330,7 +330,7 @@
         ex: { front: 'The powerhouse of the cell is the ___', back: 'mitochondrion' } },
       { id: 'vocab',      name: 'Vocab',       desc: 'Term on front, definition on back. SAT, AP vocab, glossaries.',
         ex: { front: 'ephemeral', back: 'lasting for a very short time' } },
-      { id: 'define',     name: 'Reverse vocab', desc: 'Definition on front, term on back. Harder — forces recall.',
+      { id: 'define',     name: 'Reverse vocab', desc: 'Definition on front, term on back. Harder: forces recall.',
         ex: { front: 'lasting for a very short time', back: 'ephemeral' } },
       { id: 'language',   name: 'Language',    desc: 'Foreign word → English translation. Spanish, French, Chinese…',
         ex: { front: 'la biblioteca', back: 'the library' } },
@@ -339,7 +339,7 @@
       { id: 'dates',      name: 'Dates',       desc: 'Event → year or date range. US & world history.',
         ex: { front: 'American Civil War', back: '1861–1865' } },
       { id: 'quote',      name: 'Quote',       desc: 'Passage → speaker, work, and significance. English lit.',
-        ex: { front: '"All animals are equal…"', back: 'Animal Farm — pigs rewriting the rules' } },
+        ex: { front: '"All animals are equal…"', back: 'Animal Farm: pigs rewriting the rules' } },
     ];
 
     function escapeHtml(s) {
@@ -416,7 +416,7 @@
         loadedText = loadedText.trim();
         document.getElementById('pick-main').textContent = f.name;
         document.getElementById('pick-sub').textContent = loadedImages
-          ? `${loadedImages.length} page${loadedImages.length === 1 ? '' : 's'} (scanned — using vision)`
+          ? `${loadedImages.length} page${loadedImages.length === 1 ? '' : 's'} (scanned, using vision)`
           : `${loadedText.length.toLocaleString()} chars extracted`;
         drop.classList.add('has-file');
         setStatus('Loaded.', 'ok');
@@ -444,11 +444,11 @@
       const text = pages.join('\n\n').trim();
       if (text.length >= 100) return text;
 
-      // Scanned PDF — render pages to images for Gemini vision
+      // Scanned PDF, render pages to images for Gemini vision
       const MAX_PAGES = 20;
       const pageCount = Math.min(pdf.numPages, MAX_PAGES);
-      setStatus(`Scanned PDF detected — rendering ${pageCount} page${pageCount === 1 ? '' : 's'}…`);
-      // Reuse a single canvas across pages — rendered bitmaps can be ~3MB each;
+      setStatus(`Scanned PDF detected, rendering ${pageCount} page${pageCount === 1 ? '' : 's'}…`);
+      // Reuse a single canvas across pages, rendered bitmaps can be ~3MB each;
       // freeing as we go matters on mobile Safari with 20-page PDFs.
       const canvas = document.createElement('canvas');
       const ctx2d = canvas.getContext('2d');
@@ -489,19 +489,19 @@
         'vocab':
           '"front" is a single vocabulary term (1–3 words). "back" is a clear one-sentence definition in plain English. Good for SAT prep, English vocab lists, AP terms. Do not include the term inside its own definition.',
         'define':
-          '"front" is a one-sentence definition or description (do NOT mention the term being defined). "back" is the single term it describes. This is the reverse of vocab — forces the student to produce the term. Definition must be unambiguous (only one term could fit).',
+          '"front" is a one-sentence definition or description (do NOT mention the term being defined). "back" is the single term it describes. This is the reverse of vocab; it forces the student to produce the term. Definition must be unambiguous (only one term could fit).',
         'language':
-          '"front" is a foreign-language word or short phrase (Spanish, French, Chinese, etc. — match the source). "back" is the English translation. Include common verbs, nouns, and useful phrases. If the source has conjugation tables, prefer the infinitive plus a useful conjugated form. Skip cognates that are obvious.',
+          '"front" is a foreign-language word or short phrase (Spanish, French, Chinese, etc.; match the source). "back" is the English translation. Include common verbs, nouns, and useful phrases. If the source has conjugation tables, prefer the infinitive plus a useful conjugated form. Skip cognates that are obvious.',
         'formula':
           '"front" is the name of a concept, law, or quantity. "back" is the formula or equation written in plain text (e.g., "F = m * a", "PV = nRT", "a^2 + b^2 = c^2"). Include variable meanings only if essential. Good for algebra, geometry, chemistry, physics.',
         'dates':
           '"front" is a historical event, treaty, war, movement, or turning point (one short phrase). "back" is the year or short date range (e.g., "1776", "1861–1865"). Focus on dates a student would be tested on, not obscure ones.',
         'quote':
-          '"front" is a short literary quote, line, or passage from the source (use real text only — do not invent). "back" is "Speaker / work — significance" in one line (e.g., "Atticus Finch / To Kill a Mockingbird — establishes moral compass"). Good for English literature units.',
+          '"front" is a short literary quote, line, or passage from the source (use real text only; do not invent). "back" is "Speaker / work: significance" in one line (e.g., "Atticus Finch / To Kill a Mockingbird: establishes moral compass"). Good for English literature units.',
       };
       const rule = modeRules[mode] || modeRules['standard'];
       const chapterRule = chapters
-        ? 'CHAPTERS: The source may be organized into chapters, units, sections, or distinct topics. Give every card a "chapter" field naming the section it came from — use the source\'s own heading text when there is one (e.g. "Chapter 3 — Cells", "Unit 2: Genetics", "The Cold War"). Keep chapter names consistent and in the order they appear. If the material genuinely has no sections, omit the "chapter" field on every card (do not invent chapters).\n'
+        ? 'CHAPTERS: The source may be organized into chapters, units, sections, or distinct topics. Give every card a "chapter" field naming the section it came from; use the source\'s own heading text when there is one (e.g. "Chapter 3: Cells", "Unit 2: Genetics", "The Cold War"). Keep chapter names consistent and in the order they appear. If the material genuinely has no sections, omit the "chapter" field on every card (do not invent chapters).\n'
         : '';
       const cardShape = chapters
         ? '{ "front": "...", "back": "...", "chapter": "..." }'
@@ -653,7 +653,7 @@ ${isVision ? 'SOURCE MATERIAL: the attached page image(s) above.' : `SOURCE MATE
         open.href = '/tools/flashcards.html#deck=' + encodeURIComponent(btoa(unescape(encodeURIComponent(pretty))));
         const hitCap = truncated || finish === 'MAX_TOKENS';
         const note = hitCap
-          ? ` (output was cut off — kept ${parsed.cards.length} complete cards. Try a smaller "How many cards" or shorter source.)`
+          ? ` (output was cut off; kept ${parsed.cards.length} complete cards. Try a smaller "How many cards" or shorter source.)`
           : '';
         setStatus(`Generated ${parsed.cards.length} cards with ${usedModel}.${note}`, hitCap ? 'err' : 'ok');
       } catch (e) {
