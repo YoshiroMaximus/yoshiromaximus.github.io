@@ -16,9 +16,6 @@
 		"directory": ".",
 		"binding": "ASSETS"
 	},
-	"compatibility_flags": [
-		"nodejs_compat"
-	],
 	"r2_buckets": [
 		{
 			"binding": "R2",
